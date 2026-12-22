@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Chat History Cleaner">
+  <rect width="128" height="128" rx="28" fill="#2B3330"/>
+  <ellipse cx="58" cy="38" rx="30" ry="11" fill="#8E9794"/>
+  <path d="M28 38v18c0 6.1 13.4 11 30 11s30-4.9 30-11V38" fill="#6F7875"/>
+  <ellipse cx="58" cy="56" rx="30" ry="11" fill="#7E8784"/>
+  <path d="M28 56v18c0 6.1 13.4 11 30 11 8.2 0 15.6-1.3 21.2-3.5L42 86.8C33.6 84.6 28 80.4 28 74V56z" fill="#5E6764"/>
+  <path d="M28 74c0 6.1 13.4 11 30 11 4.4 0 8.6-.4 12.3-1.2L42 96.2C33.6 94 28 89.8 28 84V74z" fill="#9AA3A0"/>
+  <path d="M86 78.5c8.8-3.4 14-8.4 14-14.1" fill="none" stroke="#C4841D" stroke-width="5" stroke-linecap="round"/>
+  <path d="M100 64.4c0-16.6-13.4-30-30-30" fill="none" stroke="#C4841D" stroke-width="5" stroke-linecap="round"/>
+</svg>

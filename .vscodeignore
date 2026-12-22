@@ -1,0 +1,13 @@
+.vscode/**
+.vscode-test/**
+src/**
+scripts/**
+.gitignore
+tsconfig.json
+pnpm-lock.yaml
+package-lock.json
+**/*.map
+**/*.ts
+node_modules/**
+docs/**
+images/icon.svg

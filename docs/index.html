@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat History Cleaner</title>
+  <meta name="description" content="Watch AI chat storage grow in Cursor or VS Code, then prune old history after the editor exits.">
+  <link rel="icon" href="icon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #d5dad3;
+      --ink: #1a211e;
+      --cabinet: #2b3330;
+      --steel: #5e6764;
+      --amber: #c4841d;
+      --line: #b7bdb4;
+      --panel: #e7ebe4;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "IBM Plex Sans", sans-serif;
+      font-size: 18px;
+      line-height: 1.5;
+    }
+
+    body {
+      min-height: 100vh;
+    }
+
+    a { color: inherit; }
+
+    .wrap {
+      width: min(920px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 36px 0 80px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 56px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+    }
+
+    .install {
+      display: inline-block;
+      background: var(--cabinet);
+      color: #f3f5f1;
+      text-decoration: none;
+      padding: 10px 16px;
+      font-weight: 500;
+      border-radius: var(--radius);
+    }
+
+    .install:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 3px;
+      border-radius: var(--radius);
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 6vw, 4.1rem);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      font-weight: 600;
+      max-width: 11ch;
+      margin: 0 0 20px;
+    }
+
+    .lede {
+      max-width: 38rem;
+      margin: 0 0 36px;
+      color: #2d3833;
+    }
+
+    .statusbar {
+      background: var(--cabinet);
+      color: #e8ece6;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      width: 100%;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.92rem;
+      margin-bottom: 56px;
+      border-radius: var(--radius);
+    }
+
+    .statusbar strong {
+      color: #f0c36a;
+      font-weight: 500;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      margin: 0 0 12px;
+      letter-spacing: -0.02em;
+    }
+
+    section { margin-bottom: 48px; }
+
+    p { max-width: 40rem; }
+
+    ol {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--line);
+    }
+
+    li {
+      display: grid;
+      grid-template-columns: 7.5rem 1fr;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    li span {
+      font-family: "IBM Plex Mono", monospace;
+      color: var(--steel);
+      font-size: 0.92rem;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+
+    .note {
+      background: var(--panel);
+      padding: 18px 18px 8px;
+      border-radius: var(--radius);
+    }
+
+    code, pre {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.88rem;
+    }
+
+    pre {
+      background: var(--cabinet);
+      color: #e8ece6;
+      padding: 16px;
+      overflow-x: auto;
+      border-radius: var(--radius);
+    }
+
+    footer {
+      color: var(--steel);
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 720px) {
+      header, .split, li { display: block; }
+      .install { margin-top: 16px; }
+      li span { display: block; margin-bottom: 4px; }
+      .statusbar { flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="#top">
+        <img src="icon.png" alt="">
+        Chat History Cleaner
+      </a>
+      <a class="install" href="#install">Install the extension</a>
+    </header>
+
+    <main id="top">
+      <h1>The chat database should not fill the disk.</h1>
+      <p class="lede">Cursor stores Composer and Agent history in <code>state.vscdb</code>. VS Code stores chat sessions and Copilot transcripts under workspace storage. This extension watches that size in the status bar and prunes old history after the editor exits.</p>
+
+      <div class="statusbar" aria-label="Example status bar warning">
+        <span>Editor ready</span>
+        <strong>Cursor DB: 11.02 GB</strong>
+      </div>
+
+      <section>
+        <h2>What it does</h2>
+        <div class="split">
+          <p>The status bar shows Cursor’s global database or VS Code’s chat-session footprint. When the size crosses your threshold, the item turns amber and offers a cleanup.</p>
+          <p>Prune keeps recent chats, settings, keybindings, and extensions. Deep clean removes AI chat history when you want the space back.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2>How cleanup runs</h2>
+        <ol>
+          <li><span>Check disk</span><div>Cleanup stops before quit unless there is room for a backup and VACUUM.</div></li>
+          <li><span>Quit editor</span><div>Chat files and databases are only opened after the editor releases its lock.</div></li>
+          <li><span>Back up</span><div>The worker copies the targeted database or chat-session files first.</div></li>
+          <li><span>Prune</span><div>Expired chats are deleted. Cursor also vacuums SQLite and drops unreferenced agent blobs.</div></li>
+          <li><span>Verify</span><div>The backup stays until cleanup succeeds. The editor relaunches after success or a restore.</div></li>
+        </ol>
+      </section>
+
+      <section id="install">
+        <h2>Install</h2>
+        <p>Build a VSIX from this repository, then install it in Cursor or VS Code.</p>
+        <pre>pnpm install
+pnpm compile
+pnpm package
+cursor --install-extension cursor-cache-cleaner-0.4.0.vsix --force
+code --install-extension cursor-cache-cleaner-0.4.0.vsix --force</pre>
+        <div class="note">
+          <p>You can also use Extensions → Install from VSIX. After install, click <strong>Cursor DB</strong> or <strong>VS Code Chat</strong> in the status bar, or run <strong>Chat History Cleaner: Open Actions Menu</strong>.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      MIT licensed. Cursor and Visual Studio Code are trademarks of their owners. This project is an independent extension.
+    </footer>
+  </div>
+</body>
+</html>
