@@ -4,6 +4,7 @@
   "description": "Monitor and prune old AI chat history in Cursor and VS Code.",
   "version": "0.4.1",
   "publisher": "szaranger",
+  "author": "Sean Amarasinghe",
   "license": "MIT",
   "keywords": ["cursor", "vscode", "chat", "history", "cleaner", "composer", "sqlite"],
   "repository": {

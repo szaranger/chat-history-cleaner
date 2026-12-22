@@ -8,6 +8,8 @@ Install from Open VSX / Cursor: `szaranger.chat-history-cleaner`
 
 This is a VS Code-style extension (VSIX), not a Cursor agent plugin.
 
+Author: Sean Amarasinghe
+
 ## Features
 
 * **Status Bar Monitor:** In Cursor, displays the combined size of `state.vscdb`, WAL/SHM sidecars, and `state.vscdb.backup`. In VS Code, displays chat sessions, Copilot transcripts, and session databases. The value refreshes every minute.
