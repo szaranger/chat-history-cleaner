@@ -68,6 +68,14 @@ In Cursor's Agents Window, the VS Code status bar item may be missing. Open **Fi
 2. Open the Command Palette (`Cmd+Shift+P` / `Ctrl+Shift+P`) and run `Chat History Cleaner: Open Actions Menu`.
 3. If the editor status bar is visible, you can also click **`Cursor DB: X.XX GB`** or **`VS Code Chat: X.XX MB`**.
 
+![Click the status bar item to open the actions menu](docs/usage-status-bar.gif)
+
+![Open the actions menu from the Command Palette](docs/usage-menu.gif)
+
+![Prune stops if there is not enough free disk space for a backup](docs/usage-confirm.gif)
+
+![Change retention days and the warning threshold in Extension Settings](docs/usage-settings.gif)
+
 Other commands:
 
 * `Chat History Cleaner: Prune Old History & Quit`

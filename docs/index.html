@@ -66,6 +66,33 @@
       border-radius: 10px;
     }
 
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .github {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      color: var(--cabinet);
+      text-decoration: none;
+      border-radius: var(--radius);
+    }
+
+    .github:hover {
+      color: var(--amber);
+    }
+
+    .github svg {
+      display: block;
+      width: 22px;
+      height: 22px;
+    }
+
     .install {
       display: inline-block;
       background: var(--cabinet);
@@ -143,6 +170,29 @@
 
     p { max-width: 40rem; }
 
+    .howto {
+      display: grid;
+      gap: 28px;
+    }
+
+    .howto figure {
+      margin: 0;
+    }
+
+    .howto img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      background: var(--cabinet);
+    }
+
+    .howto figcaption {
+      margin-top: 10px;
+      color: #2d3833;
+      max-width: 40rem;
+    }
+
     ol {
       margin: 0;
       padding: 0;
@@ -172,8 +222,23 @@
 
     .note {
       background: var(--panel);
-      padding: 18px 18px 8px;
+      padding: 18px 18px 12px;
       border-radius: var(--radius);
+    }
+
+    .note ol {
+      margin: 0;
+      padding: 0 0 0 1.4rem;
+      list-style: decimal;
+      border-top: none;
+    }
+
+    .note li {
+      display: list-item;
+      grid-template-columns: none;
+      gap: 0;
+      padding: 6px 0;
+      border-bottom: none;
     }
 
     code, pre {
@@ -199,8 +264,28 @@
     .tok-flag { color: #9ec4b0; }
 
     footer {
+      margin-top: 8px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
       color: var(--steel);
       font-size: 0.95rem;
+    }
+
+    footer p {
+      margin: 0;
+      max-width: 40rem;
+    }
+
+    .footer-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 20px;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+
+    .footer-legal p + p {
+      margin-top: 4px;
     }
 
     @media (max-width: 860px) {
@@ -211,7 +296,7 @@
 
     @media (max-width: 720px) {
       header, .split, li { display: block; }
-      .install { margin-top: 16px; }
+      .header-actions { margin-top: 16px; }
       li span { display: block; margin-bottom: 4px; }
       .statusbar { flex-direction: column; }
     }
@@ -228,7 +313,14 @@
         <img src="icon.png" alt="">
         Chat History Cleaner
       </a>
-      <a class="install" href="#install">Install the extension</a>
+      <div class="header-actions">
+        <a class="github" href="https://github.com/szaranger/chat-history-cleaner" aria-label="GitHub repository">
+          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+          </svg>
+        </a>
+        <a class="install" href="#install">Install the extension</a>
+      </div>
     </header>
 
     <main id="top">
@@ -254,6 +346,28 @@
       </section>
 
       <section>
+        <h2>How to use</h2>
+        <div class="howto">
+          <figure>
+            <img src="usage-status-bar.gif" alt="Clicking the Cursor DB status bar item opens the Chat History Cleaner actions menu.">
+            <figcaption>Click <strong>Cursor DB</strong> or <strong>VS Code Chat</strong> in the status bar to open the actions menu.</figcaption>
+          </figure>
+          <figure>
+            <img src="usage-menu.gif" alt="Opening Chat History Cleaner: Open Actions Menu from the Command Palette.">
+            <figcaption>Or run <strong>Chat History Cleaner: Open Actions Menu</strong> from the Command Palette.</figcaption>
+          </figure>
+          <figure>
+            <img src="usage-confirm.gif" alt="Choosing prune stops with a free-disk warning when there is not enough space for a backup.">
+            <figcaption>Choosing prune checks free disk space first. If there is not enough room for a backup, cleanup stops and the editor stays open.</figcaption>
+          </figure>
+          <figure>
+            <img src="usage-settings.gif" alt="Chat History Cleaner settings showing retention days and the warning threshold.">
+            <figcaption>Open <strong>Extension Settings</strong> from the same menu to change retention days and the warning threshold.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section>
         <h2>How cleanup runs</h2>
         <ol>
           <li><span>Check disk</span><div>Cleanup stops before quit unless there is room for a backup and VACUUM.</div></li>
@@ -275,13 +389,26 @@
 <span class="tok-cmd">cursor</span> <span class="tok-flag">--install-extension</span> chat-history-cleaner-0.4.1.vsix <span class="tok-flag">--force</span>
 <span class="tok-cmd">code</span> <span class="tok-flag">--install-extension</span> chat-history-cleaner-0.4.1.vsix <span class="tok-flag">--force</span></code></pre>
         <div class="note">
-          <p>After install, run <strong>Developer: Reload Window</strong>. Then open the Command Palette and run <strong>Chat History Cleaner: Open Actions Menu</strong>. If the editor status bar is visible, you can also click <strong>Cursor DB</strong> or <strong>VS Code Chat</strong>. In Cursor’s Agents Window, use <strong>File → Open Editor Window</strong> if the status bar item is missing. Cleanup needs about twice the targeted storage size in free disk space.</p>
+          <ol>
+            <li>After install, run <strong>Developer: Reload Window</strong>.</li>
+            <li>Open the Command Palette and run <strong>Chat History Cleaner: Open Actions Menu</strong>.</li>
+            <li>If the editor status bar is visible, you can also click <strong>Cursor DB</strong> or <strong>VS Code Chat</strong>.</li>
+            <li>In Cursor’s Agents Window, use <strong>File → Open Editor Window</strong> if the status bar item is missing.</li>
+            <li>Cleanup needs about twice the targeted storage size in free disk space.</li>
+          </ol>
         </div>
       </section>
     </main>
 
     <footer>
-      MIT licensed. Author: Sean Amarasinghe. Cursor and Visual Studio Code are trademarks of their owners. This project is an independent extension.
+      <p class="footer-meta">
+        <span>MIT licensed</span>
+        <span>Author: Sean Amarasinghe</span>
+      </p>
+      <div class="footer-legal">
+        <p>Cursor and Visual Studio Code are trademarks of their owners.</p>
+        <p>This project is an independent extension.</p>
+      </div>
     </footer>
   </div>
 </body>
