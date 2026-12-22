@@ -39,7 +39,7 @@
     a { color: inherit; }
 
     .wrap {
-      width: min(920px, calc(100% - 40px));
+      width: min(1120px, calc(100% - 40px));
       margin: 0 auto;
       padding: 36px 0 80px;
     }
@@ -92,9 +92,17 @@
       margin: 0 0 20px;
     }
 
+    .hero-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 1.05fr);
+      gap: 28px 40px;
+      align-items: center;
+      margin-bottom: 36px;
+    }
+
     .lede {
-      max-width: 38rem;
-      margin: 0 0 36px;
+      max-width: 32rem;
+      margin: 0;
       color: #2d3833;
     }
 
@@ -102,7 +110,8 @@
       display: block;
       width: min(100%, 505px);
       height: auto;
-      margin: 0 auto 36px;
+      margin: 0;
+      justify-self: end;
     }
 
     .statusbar {
@@ -185,6 +194,12 @@
       font-size: 0.95rem;
     }
 
+    @media (max-width: 860px) {
+      .hero-row { display: block; }
+      .lede { margin-bottom: 28px; }
+      .hero { margin: 0 auto; }
+    }
+
     @media (max-width: 720px) {
       header, .split, li { display: block; }
       .install { margin-top: 16px; }
@@ -208,10 +223,13 @@
     </header>
 
     <main id="top">
-      <h1>The chat database should not fill the disk.</h1>
-      <p class="lede">Cursor stores Composer and Agent history in <code>state.vscdb</code>. VS Code stores chat sessions and Copilot transcripts under workspace storage. This extension watches that size in the status bar and prunes old history after the editor exits.</p>
-
-      <img class="hero" src="hero.png" alt="Cutaway of a tall cylinder packed with chat records beside a shorter stack of retained history.">
+      <div class="hero-row">
+        <div class="hero-copy">
+          <h1>The chat database should not fill the disk.</h1>
+          <p class="lede">Cursor stores Composer and Agent history in <code>state.vscdb</code>. VS Code stores chat sessions and Copilot transcripts under workspace storage. This extension watches that size in the status bar and prunes old history after the editor exits.</p>
+        </div>
+        <img class="hero" src="hero.png" alt="Cutaway of a tall cylinder packed with chat records beside a shorter stack of retained history.">
+      </div>
 
       <div class="statusbar" aria-label="Example status bar warning">
         <span>Editor ready</span>
