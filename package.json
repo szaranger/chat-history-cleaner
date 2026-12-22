@@ -23,7 +23,7 @@
   "engines": {
     "vscode": "^1.93.0"
   },
-  "categories": ["Other"],
+  "categories": ["Chat", "AI"],
   "activationEvents": [
     "onStartupFinished",
     "onCommand:chatHistoryCleaner.showMenu",
