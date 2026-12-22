@@ -86,6 +86,7 @@
     "compile": "tsc -p ./",
     "vscode:prepublish": "pnpm compile",
     "package": "vsce package --no-dependencies",
+    "publish:website": "node scripts/publish-website.mjs",
     "verify:fixture": "node scripts/verify-fixture.mjs"
   },
   "dependencies": {

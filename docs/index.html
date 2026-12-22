@@ -189,6 +189,15 @@
       border-radius: var(--radius);
     }
 
+    pre code {
+      font: inherit;
+      color: inherit;
+    }
+
+    .tok-cmd { color: #f0c36a; }
+    .tok-sub { color: #d7e4d8; }
+    .tok-flag { color: #9ec4b0; }
+
     footer {
       color: var(--steel);
       font-size: 0.95rem;
@@ -258,13 +267,13 @@
       <section id="install">
         <h2>Install</h2>
         <p>Install from Open VSX or Cursor, or build a VSIX from this repository.</p>
-        <pre>cursor --install-extension szaranger.chat-history-cleaner
+        <pre><code class="language-bash"><span class="tok-cmd">cursor</span> <span class="tok-flag">--install-extension</span> szaranger.chat-history-cleaner
 
-pnpm install
-pnpm compile
-pnpm package
-cursor --install-extension chat-history-cleaner-0.4.1.vsix --force
-code --install-extension chat-history-cleaner-0.4.1.vsix --force</pre>
+<span class="tok-cmd">pnpm</span> <span class="tok-sub">install</span>
+<span class="tok-cmd">pnpm</span> <span class="tok-sub">compile</span>
+<span class="tok-cmd">pnpm</span> <span class="tok-sub">package</span>
+<span class="tok-cmd">cursor</span> <span class="tok-flag">--install-extension</span> chat-history-cleaner-0.4.1.vsix <span class="tok-flag">--force</span>
+<span class="tok-cmd">code</span> <span class="tok-flag">--install-extension</span> chat-history-cleaner-0.4.1.vsix <span class="tok-flag">--force</span></code></pre>
         <div class="note">
           <p>After install, run <strong>Developer: Reload Window</strong>. Then open the Command Palette and run <strong>Chat History Cleaner: Open Actions Menu</strong>. If the editor status bar is visible, you can also click <strong>Cursor DB</strong> or <strong>VS Code Chat</strong>. In Cursor’s Agents Window, use <strong>File → Open Editor Window</strong> if the status bar item is missing. Cleanup needs about twice the targeted storage size in free disk space.</p>
         </div>
