@@ -116,7 +116,7 @@
       letter-spacing: -0.04em;
       font-weight: 600;
       max-width: 11ch;
-      margin: 0 0 16px;
+      margin: 0 0 20px;
     }
 
     .editors {
@@ -124,7 +124,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 12px 22px;
-      margin: 0 0 20px;
+      margin: 0 0 16px;
       padding: 0;
       list-style: none;
     }
@@ -355,7 +355,6 @@
     <main id="top">
       <div class="hero-row">
         <div class="hero-copy">
-          <h1>Your chat database should not fill the disk.</h1>
           <ul class="editors" aria-label="Supported editors">
             <li>
               <img src="vscode.svg" alt="" width="28" height="28">
@@ -366,6 +365,7 @@
               <span>Cursor</span>
             </li>
           </ul>
+          <h1>Your chat database should not fill the disk.</h1>
           <p class="lede">Cursor stores Composer and Agent history in <code>state.vscdb</code>. VS Code stores chat sessions and Copilot transcripts under workspace storage. This extension watches that size in the status bar and prunes old history after the editor exits.</p>
         </div>
         <img class="hero" src="hero.png" alt="Cutaway of a tall cylinder packed with chat records beside a shorter stack of retained history.">
