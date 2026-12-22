@@ -1,17 +1,18 @@
 {
-  "name": "cursor-cache-cleaner",
+  "name": "chat-history-cleaner",
   "displayName": "Chat History Cleaner",
   "description": "Monitor and prune old AI chat history in Cursor and VS Code.",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "publisher": "szaranger",
   "license": "MIT",
+  "keywords": ["cursor", "vscode", "chat", "history", "cleaner", "composer", "sqlite"],
   "repository": {
     "type": "git",
-    "url": "https://github.com/szaranger/cursor-cache-cleaner.git"
+    "url": "https://github.com/szaranger/chat-history-cleaner.git"
   },
-  "homepage": "https://szaranger.github.io/cursor-cache-cleaner/",
+  "homepage": "https://szaranger.github.io/chat-history-cleaner/",
   "bugs": {
-    "url": "https://github.com/szaranger/cursor-cache-cleaner/issues"
+    "url": "https://github.com/szaranger/chat-history-cleaner/issues"
   },
   "icon": "images/icon.png",
   "galleryBanner": {
@@ -22,51 +23,57 @@
     "vscode": "^1.93.0"
   },
   "categories": ["Other"],
-  "activationEvents": ["onStartupFinished"],
+  "activationEvents": [
+    "onStartupFinished",
+    "onCommand:chatHistoryCleaner.showMenu",
+    "onCommand:chatHistoryCleaner.pruneAndQuit",
+    "onCommand:chatHistoryCleaner.deepCleanAndQuit",
+    "onCommand:chatHistoryCleaner.checkSize"
+  ],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
       {
-        "command": "cursorCacheCleaner.showMenu",
+        "command": "chatHistoryCleaner.showMenu",
         "title": "Chat History Cleaner: Open Actions Menu"
       },
       {
-        "command": "cursorCacheCleaner.pruneAndQuit",
+        "command": "chatHistoryCleaner.pruneAndQuit",
         "title": "Chat History Cleaner: Prune Old History & Quit"
       },
       {
-        "command": "cursorCacheCleaner.deepCleanAndQuit",
+        "command": "chatHistoryCleaner.deepCleanAndQuit",
         "title": "Chat History Cleaner: Deep Clean All AI History & Quit"
       },
       {
-        "command": "cursorCacheCleaner.checkSize",
+        "command": "chatHistoryCleaner.checkSize",
         "title": "Chat History Cleaner: Refresh Storage Size"
       }
     ],
     "configuration": {
       "title": "Chat History Cleaner",
       "properties": {
-        "cursorCacheCleaner.retentionDays": {
+        "chatHistoryCleaner.retentionDays": {
           "type": "number",
           "default": 7,
           "description": "Number of days of chat/agent history to keep when pruning."
         },
-        "cursorCacheCleaner.cleanExternalDirs": {
+        "chatHistoryCleaner.cleanExternalDirs": {
           "type": "boolean",
           "default": false,
           "description": "Also delete expired *.log files under workspaceStorage, editor logs, and Cursor project/chat folders. Never deletes workspace state databases."
         },
-        "cursorCacheCleaner.warningThresholdGB": {
+        "chatHistoryCleaner.warningThresholdGB": {
           "type": "number",
           "default": 2,
           "description": "Show a cleanup notification when chat storage exceeds this size in GB. Set to 0 to disable. If unset, Cursor uses 2 GB and VS Code uses 0.5 GB."
         },
-        "cursorCacheCleaner.autoRelaunch": {
+        "chatHistoryCleaner.autoRelaunch": {
           "type": "boolean",
           "default": true,
           "description": "Automatically reopen the editor after a successful cleanup, or after a failed cleanup that restored the safety backup."
         },
-        "cursorCacheCleaner.showProgressTerminal": {
+        "chatHistoryCleaner.showProgressTerminal": {
           "type": "boolean",
           "default": true,
           "description": "Open a progress terminal window while cleaning chat history."

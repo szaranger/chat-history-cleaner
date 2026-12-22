@@ -2,9 +2,9 @@
 
 A Cursor and VS Code extension that watches AI chat storage in the Status Bar, alerts you when it grows past a configurable threshold, and prunes old history after the editor exits.
 
-Homepage: https://szaranger.github.io/cursor-cache-cleaner/
+Homepage: https://szaranger.github.io/chat-history-cleaner/
 
-Install from Open VSX / Cursor: `szaranger.cursor-cache-cleaner`
+Install from Open VSX / Cursor: `szaranger.chat-history-cleaner`
 
 This is a VS Code-style extension (VSIX), not a Cursor agent plugin.
 
@@ -26,6 +26,15 @@ Cursor 3.35 also includes an Application storage view. This extension focuses on
 ### Prerequisites
 * Node.js (v20+) and `pnpm` or `npm`
 
+### Install from Open VSX / Cursor
+```bash
+cursor --install-extension szaranger.chat-history-cleaner
+```
+
+Open VSX: https://open-vsx.org/extension/szaranger/chat-history-cleaner
+
+VS Code users should install the VSIX below until the extension is published to the Visual Studio Marketplace.
+
 ### Build `.vsix` Package
 ```bash
 pnpm install
@@ -35,28 +44,35 @@ pnpm package
 
 ### Install into Cursor
 ```bash
-cursor --install-extension cursor-cache-cleaner-0.4.0.vsix --force
+cursor --install-extension chat-history-cleaner-0.4.1.vsix --force
 ```
 
 ### Install into VS Code
 ```bash
-code --install-extension cursor-cache-cleaner-0.4.0.vsix --force
+code --install-extension chat-history-cleaner-0.4.1.vsix --force
 ```
 
 If your CLI is installed under another name, use that command instead, or open **Extensions** → `...` menu → **Install from VSIX...** and select the generated `.vsix` file.
+
+After install, run **Developer: Reload Window**. Cursor does not load a newly installed VSIX into windows that were already open.
+
+In Cursor's Agents Window, the VS Code status bar item may be missing. Open **File → Open Editor Window**, or run **Chat History Cleaner: Open Actions Menu** from the Command Palette.
 
 ---
 
 ## Usage
 
-* **Status Bar:** Click **`Cursor DB: X.XX GB`** or **`VS Code Chat: X.XX MB`** in the bottom-right Status Bar to open the QuickPick menu.
-* **Command Palette (`Cmd+Shift+P` / `Ctrl+Shift+P`):**
-  * `Chat History Cleaner: Open Actions Menu`
-  * `Chat History Cleaner: Prune Old History & Quit`
-  * `Chat History Cleaner: Deep Clean All AI History & Quit`
-  * `Chat History Cleaner: Refresh Storage Size`
+1. Reload the window after install.
+2. Open the Command Palette (`Cmd+Shift+P` / `Ctrl+Shift+P`) and run `Chat History Cleaner: Open Actions Menu`.
+3. If the editor status bar is visible, you can also click **`Cursor DB: X.XX GB`** or **`VS Code Chat: X.XX MB`**.
 
-Cleanup needs roughly twice the targeted storage size in free disk space so the worker can keep a backup.
+Other commands:
+
+* `Chat History Cleaner: Prune Old History & Quit`
+* `Chat History Cleaner: Deep Clean All AI History & Quit`
+* `Chat History Cleaner: Refresh Storage Size`
+
+Cleanup needs roughly twice the targeted storage size in free disk space so the worker can keep a backup. If the disk is too full, the extension stops before quitting and reports how much space is free.
 
 In VS Code, prune skips sessions marked with pending chat edits. Deep clean removes those sessions as well.
 
@@ -68,11 +84,11 @@ Configure under **Settings → Extensions → Chat History Cleaner** (or in `set
 
 | Setting | Default | Description |
 | :--- | :--- | :--- |
-| `cursorCacheCleaner.retentionDays` | `7` | Number of days of chat/agent history to keep when pruning. |
-| `cursorCacheCleaner.warningThresholdGB` | `2` | Size threshold (in GB) before showing a bloat warning. Set to `0` to disable. If unset, VS Code uses `0.5`. |
-| `cursorCacheCleaner.cleanExternalDirs` | `false` | Also delete expired `*.log` files in `workspaceStorage`, editor logs, and Cursor project/chat folders. |
-| `cursorCacheCleaner.autoRelaunch` | `true` | Reopen the editor after a successful cleanup or a restored backup. |
-| `cursorCacheCleaner.showProgressTerminal` | `true` | Open a progress terminal window while cleaning chat history. |
+| `chatHistoryCleaner.retentionDays` | `7` | Number of days of chat/agent history to keep when pruning. |
+| `chatHistoryCleaner.warningThresholdGB` | `2` | Size threshold (in GB) before showing a bloat warning. Set to `0` to disable. If unset, VS Code uses `0.5`. |
+| `chatHistoryCleaner.cleanExternalDirs` | `false` | Also delete expired `*.log` files in `workspaceStorage`, editor logs, and Cursor project/chat folders. |
+| `chatHistoryCleaner.autoRelaunch` | `true` | Reopen the editor after a successful cleanup or a restored backup. |
+| `chatHistoryCleaner.showProgressTerminal` | `true` | Open a progress terminal window while cleaning chat history. |
 
 ---
 
@@ -82,4 +98,4 @@ Configure under **Settings → Extensions → Chat History Cleaner** (or in `set
 2. **Lock Wait:** The worker waits for the editor parent process to exit and for storage files to accept a write lock.
 3. **Backup:** Cursor cleanup copies `state.vscdb` and any `-wal` / `-shm` sidecars. VS Code cleanup copies chat session files, workspace indexes, and Copilot/agent databases.
 4. **Integrity Check:** Cursor cleanup keeps the backup until `PRAGMA integrity_check` succeeds.
-5. **Failure Recovery:** If cleanup fails, the worker restores the safety copy when possible and writes details to `cursor-cache-cleaner-error.log`. If restore also fails, the backup files are left in `globalStorage` and the editor is not relaunched automatically.
+5. **Failure Recovery:** If cleanup fails, the worker restores the safety copy when possible and writes details to `chat-history-cleaner-error.log`. If restore also fails, the backup files are left in `globalStorage` and the editor is not relaunched automatically.

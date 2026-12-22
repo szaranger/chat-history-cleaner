@@ -85,7 +85,7 @@ function runClean(dbPath, mode, cutoffMs) {
   db.close();
 }
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cursor-cache-cleaner-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'chat-history-cleaner-'));
 const pruneDb = path.join(tmp, 'prune.vscdb');
 const deepDb = path.join(tmp, 'deep.vscdb');
 createFixture(pruneDb);

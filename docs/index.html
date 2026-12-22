@@ -230,14 +230,16 @@
 
       <section id="install">
         <h2>Install</h2>
-        <p>Build a VSIX from this repository, then install it in Cursor or VS Code.</p>
-        <pre>pnpm install
+        <p>Install from Open VSX or Cursor, or build a VSIX from this repository.</p>
+        <pre>cursor --install-extension szaranger.chat-history-cleaner
+
+pnpm install
 pnpm compile
 pnpm package
-cursor --install-extension cursor-cache-cleaner-0.4.0.vsix --force
-code --install-extension cursor-cache-cleaner-0.4.0.vsix --force</pre>
+cursor --install-extension chat-history-cleaner-0.4.1.vsix --force
+code --install-extension chat-history-cleaner-0.4.1.vsix --force</pre>
         <div class="note">
-          <p>You can also use Extensions → Install from VSIX. After install, click <strong>Cursor DB</strong> or <strong>VS Code Chat</strong> in the status bar, or run <strong>Chat History Cleaner: Open Actions Menu</strong>.</p>
+          <p>After install, run <strong>Developer: Reload Window</strong>. Then open the Command Palette and run <strong>Chat History Cleaner: Open Actions Menu</strong>. If the editor status bar is visible, you can also click <strong>Cursor DB</strong> or <strong>VS Code Chat</strong>. In Cursor’s Agents Window, use <strong>File → Open Editor Window</strong> if the status bar item is missing. Cleanup needs about twice the targeted storage size in free disk space.</p>
         </div>
       </section>
     </main>

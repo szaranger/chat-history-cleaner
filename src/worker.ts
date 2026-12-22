@@ -315,8 +315,8 @@ async function run() {
   console.log('=== Chat History Cleaner ===');
   if (!globalDir) throw new Error('Missing --global-dir.');
 
-  const receiptPath = path.join(globalDir, 'cursor-cache-cleaner-receipt.json');
-  const errorPath = path.join(globalDir, 'cursor-cache-cleaner-error.log');
+  const receiptPath = path.join(globalDir, 'chat-history-cleaner-receipt.json');
+  const errorPath = path.join(globalDir, 'chat-history-cleaner-error.log');
   const cutoffMs = Date.now() - days * 24 * 60 * 60 * 1000;
 
   const result =

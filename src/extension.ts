@@ -31,7 +31,7 @@ function getStorageTotalBytes(context: vscode.ExtensionContext): number {
 }
 
 function getWarningThresholdGB(): number {
-  const config = vscode.workspace.getConfiguration('cursorCacheCleaner');
+  const config = vscode.workspace.getConfiguration('chatHistoryCleaner');
   const inspected = config.inspect<number>('warningThresholdGB');
   const explicit = inspected?.workspaceFolderValue ?? inspected?.workspaceValue ?? inspected?.globalValue;
   if (typeof explicit === 'number') return explicit;
@@ -46,8 +46,8 @@ function statusBarLabel(totalBytes: number): string {
 
 function checkLastCleanupReceipt(context: vscode.ExtensionContext) {
   const globalDir = getGlobalStoragePath(context);
-  const receiptPath = path.join(globalDir, 'cursor-cache-cleaner-receipt.json');
-  const errorPath = path.join(globalDir, 'cursor-cache-cleaner-error.log');
+  const receiptPath = path.join(globalDir, 'chat-history-cleaner-receipt.json');
+  const errorPath = path.join(globalDir, 'chat-history-cleaner-error.log');
 
   if (fs.existsSync(errorPath)) {
     const details = fs.readFileSync(errorPath, 'utf8').split('\n')[0];
@@ -68,7 +68,7 @@ function checkLastCleanupReceipt(context: vscode.ExtensionContext) {
 }
 
 async function showActionsMenu(context: vscode.ExtensionContext) {
-  const config = vscode.workspace.getConfiguration('cursorCacheCleaner');
+  const config = vscode.workspace.getConfiguration('chatHistoryCleaner');
   const days = config.get<number>('retentionDays', 7);
   const autoRelaunch = config.get<boolean>('autoRelaunch', true);
   const suffix = autoRelaunch ? ' & Relaunch' : '';
@@ -106,7 +106,7 @@ async function showActionsMenu(context: vscode.ExtensionContext) {
       },
     ],
     {
-      placeHolder: `${host === 'vscode' ? 'VS Code Chat' : 'Cursor DB'} Size: ${formatBytes(totalBytes)} — Choose an action`,
+      placeHolder: `${host === 'vscode' ? 'VS Code Chat' : 'Cursor DB'} Size: ${formatBytes(totalBytes)} · Free disk: ${formatBytes(getFreeBytes(getGlobalStoragePath(context)))} — Choose an action`,
     }
   );
 
@@ -115,7 +115,7 @@ async function showActionsMenu(context: vscode.ExtensionContext) {
   if (selected.action === 'deep') await triggerCleanup(context, 'deep');
   if (selected.action === 'refresh') await checkThresholdAndUpdateUI(context, false);
   if (selected.action === 'settings') {
-    await vscode.commands.executeCommand('workbench.action.openSettings', 'cursorCacheCleaner');
+    await vscode.commands.executeCommand('workbench.action.openSettings', 'chatHistoryCleaner');
   }
 }
 
@@ -219,7 +219,7 @@ function spawnInTerminal(execPath: string, workerArgs: string[], env: NodeJS.Pro
 }
 
 async function triggerCleanup(context: vscode.ExtensionContext, mode: 'prune' | 'deep') {
-  const config = vscode.workspace.getConfiguration('cursorCacheCleaner');
+  const config = vscode.workspace.getConfiguration('chatHistoryCleaner');
   const days = config.get<number>('retentionDays', 7);
   const cleanExternal = config.get<boolean>('cleanExternalDirs', false);
   const autoRelaunch = config.get<boolean>('autoRelaunch', true);
@@ -272,14 +272,31 @@ async function triggerCleanup(context: vscode.ExtensionContext, mode: 'prune' | 
   await vscode.commands.executeCommand('workbench.action.quit');
 }
 
+async function showStartupNotice(context: vscode.ExtensionContext) {
+  const noticeKey = 'chatHistoryCleaner.startupNoticeShown';
+  if (context.globalState.get<boolean>(noticeKey)) return;
+
+  const totalBytes = getStorageTotalBytes(context);
+  const thresholdGB = getWarningThresholdGB();
+  if (thresholdGB > 0 && totalBytes >= thresholdGB * 1024 ** 3) return;
+
+  const action = await vscode.window.showInformationMessage(
+    `Chat History Cleaner is running. ${host === 'vscode' ? 'VS Code chat' : 'Cursor DB'} is ${formatBytes(totalBytes)}. Use the Command Palette command "Chat History Cleaner: Open Actions Menu", or click the status bar item if it is visible.`,
+    'Open Actions Menu'
+  );
+  await context.globalState.update(noticeKey, true);
+  if (action === 'Open Actions Menu') await showActionsMenu(context);
+}
+
 export function activate(context: vscode.ExtensionContext) {
   statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
-  statusBarItem.command = 'cursorCacheCleaner.showMenu';
+  statusBarItem.command = 'chatHistoryCleaner.showMenu';
   context.subscriptions.push(statusBarItem);
 
   checkLastCleanupReceipt(context);
   checkThresholdAndUpdateUI(context, true);
   statusBarItem.show();
+  void showStartupNotice(context);
 
   refreshTimer = setInterval(() => {
     void checkThresholdAndUpdateUI(context, false);
@@ -291,10 +308,10 @@ export function activate(context: vscode.ExtensionContext) {
   });
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('cursorCacheCleaner.showMenu', () => showActionsMenu(context)),
-    vscode.commands.registerCommand('cursorCacheCleaner.checkSize', () => checkThresholdAndUpdateUI(context, true)),
-    vscode.commands.registerCommand('cursorCacheCleaner.pruneAndQuit', () => triggerCleanup(context, 'prune')),
-    vscode.commands.registerCommand('cursorCacheCleaner.deepCleanAndQuit', () => triggerCleanup(context, 'deep'))
+    vscode.commands.registerCommand('chatHistoryCleaner.showMenu', () => showActionsMenu(context)),
+    vscode.commands.registerCommand('chatHistoryCleaner.checkSize', () => checkThresholdAndUpdateUI(context, true)),
+    vscode.commands.registerCommand('chatHistoryCleaner.pruneAndQuit', () => triggerCleanup(context, 'prune')),
+    vscode.commands.registerCommand('chatHistoryCleaner.deepCleanAndQuit', () => triggerCleanup(context, 'deep'))
   );
 }
 
