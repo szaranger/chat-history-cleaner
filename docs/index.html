@@ -281,28 +281,6 @@
     .hero-visual {
       justify-self: end;
       width: min(100%, 520px);
-      position: relative;
-    }
-
-    .hero-frame {
-      background: linear-gradient(180deg, #f6f8f4 0%, #eef2eb 100%);
-      border: 1px solid #cfd7ce;
-      border-radius: 20px;
-      padding: 28px 24px 20px;
-      box-shadow: var(--shadow-lg);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .hero-frame::before {
-      content: "";
-      position: absolute;
-      top: -60px;
-      right: -40px;
-      width: 200px;
-      height: 200px;
-      background: radial-gradient(circle, rgba(210, 138, 31, 0.16) 0%, transparent 70%);
-      pointer-events: none;
     }
 
     .hero {
@@ -310,7 +288,6 @@
       width: 100%;
       height: auto;
       margin: 0;
-      position: relative;
     }
 
     .hero-caption {
@@ -913,9 +890,7 @@
           </ul>
         </div>
         <div class="hero-visual">
-          <div class="hero-frame">
-            <img class="hero" src="hero.png" alt="Cutaway of a tall cylinder packed with chat records beside a shorter stack of retained history." width="505" height="438">
-          </div>
+          <img class="hero" src="hero.png" alt="Cutaway of a tall cylinder packed with chat records beside a shorter stack of retained history." width="505" height="438">
           <p class="hero-caption">Keep the chats you need. Clear the weight you don&rsquo;t.</p>
         </div>
       </div>
