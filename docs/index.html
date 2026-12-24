@@ -5,71 +5,96 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chat History Cleaner</title>
   <meta name="description" content="Watch AI chat storage grow in Cursor or VS Code, then prune old history after the editor exits.">
+  <meta name="theme-color" content="#26302c">
+  <meta name="color-scheme" content="light">
   <link rel="icon" href="icon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --paper: #d5dad3;
-      --ink: #1a211e;
-      --cabinet: #2b3330;
-      --steel: #5e6764;
-      --amber: #c4841d;
-      --line: #b7bdb4;
-      --panel: #e7ebe4;
-      --radius: 12px;
+      --paper: #e6eae3;
+      --paper-warm: #eceee8;
+      --ink: #18201d;
+      --ink-muted: #3a4541;
+      --cabinet: #26302c;
+      --cabinet-soft: #323d39;
+      --steel: #5f6a66;
+      --amber: #d28a1f;
+      --amber-soft: #f2c66f;
+      --amber-pale: #fbf1df;
+      --line: #c8d0c8;
+      --line-light: #d8dfd7;
+      --panel: #f3f6f1;
+      --white: #fbfcfa;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 2px rgba(24, 32, 29, 0.04), 0 6px 16px rgba(24, 32, 29, 0.06);
+      --shadow-lg: 0 8px 24px rgba(24, 32, 29, 0.08), 0 2px 6px rgba(24, 32, 29, 0.04);
     }
 
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
 
     html, body {
       margin: 0;
-      background: var(--paper);
       color: var(--ink);
       font-family: "IBM Plex Sans", sans-serif;
       font-size: 18px;
-      line-height: 1.5;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
     }
 
     body {
       min-height: 100vh;
+      background:
+        radial-gradient(ellipse 900px 500px at 10% -5%, rgba(210, 138, 31, 0.10), transparent 70%),
+        radial-gradient(ellipse 700px 500px at 88% 10%, rgba(72, 110, 96, 0.10), transparent 70%),
+        linear-gradient(180deg, #e9ede6 0%, var(--paper) 40%, #e2e7df 100%);
     }
 
     a { color: inherit; }
+    img { display: block; }
 
     .wrap {
-      width: min(1120px, calc(100% - 40px));
+      width: min(1120px, calc(100% - 48px));
       margin: 0 auto;
-      padding: 36px 0 80px;
+      padding: 28px 0 72px;
     }
 
+    /* Header */
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      margin-bottom: 56px;
+      padding: 14px 0 18px;
+      margin-bottom: 52px;
+      border-bottom: 1px solid var(--line-light);
     }
 
     .brand {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 12px;
       text-decoration: none;
       font-weight: 600;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+      color: var(--ink);
     }
 
     .brand img {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .github {
@@ -78,13 +103,15 @@
       justify-content: center;
       width: 42px;
       height: 42px;
-      color: var(--cabinet);
+      color: var(--steel);
       text-decoration: none;
-      border-radius: var(--radius);
+      border-radius: 10px;
+      transition: color 0.18s ease, background-color 0.18s ease;
     }
 
     .github:hover {
-      color: var(--amber);
+      color: var(--ink);
+      background: rgba(38, 48, 44, 0.06);
     }
 
     .github svg {
@@ -93,169 +120,568 @@
       height: 22px;
     }
 
-    .install {
-      display: inline-block;
-      background: var(--cabinet);
-      color: #f3f5f1;
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      font-family: "IBM Plex Sans", sans-serif;
+      font-size: 0.92rem;
+      font-weight: 600;
       text-decoration: none;
-      padding: 10px 16px;
-      font-weight: 500;
-      border-radius: var(--radius);
+      border-radius: 10px;
+      border: 1px solid transparent;
+      transition: transform 0.15s ease, box-shadow 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
-    .install:focus-visible,
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: var(--cabinet);
+      color: #f4f6f2;
+      box-shadow: 0 1px 2px rgba(24,32,29,0.12);
+    }
+
+    .btn-primary:hover {
+      background: #1f2926;
+      box-shadow: 0 4px 12px rgba(24,32,29,0.18);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--ink);
+      border-color: #b9c3bc;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255,255,255,0.5);
+      border-color: #97a39b;
+    }
+
+    .install { /* legacy anchor class compat */ }
+
+    .btn:focus-visible,
+    .github:focus-visible,
     a:focus-visible {
       outline: 2px solid var(--amber);
       outline-offset: 3px;
-      border-radius: var(--radius);
+    }
+
+    /* Hero */
+    .hero-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
+      gap: 32px 48px;
+      align-items: end;
+      margin-bottom: 32px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--steel);
+      margin: 0 0 20px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      display: inline-block;
+      width: 28px;
+      height: 2px;
+      background: var(--amber);
+      border-radius: 2px;
+      flex-shrink: 0;
     }
 
     h1 {
-      font-size: clamp(2.2rem, 6vw, 4.1rem);
-      line-height: 0.95;
-      letter-spacing: -0.04em;
-      font-weight: 600;
-      max-width: 11ch;
-      margin: 0 0 20px;
+      font-size: clamp(2.2rem, 5.6vw, 4rem);
+      line-height: 1.04;
+      letter-spacing: -0.035em;
+      font-weight: 700;
+      max-width: 11.5ch;
+      margin: 0 0 22px;
+      color: var(--ink);
+    }
+
+    h1 .accent {
+      color: #9a5f10;
+      position: relative;
+    }
+
+    .lede {
+      max-width: 34rem;
+      margin: 0 0 28px;
+      color: var(--ink-muted);
+      font-size: 1.02rem;
+      line-height: 1.75;
+    }
+
+    .lede code {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.88em;
+      background: rgba(38, 48, 44, 0.06);
+      padding: 2px 7px;
+      border-radius: 5px;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
     }
 
     .editors {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 12px 22px;
-      margin: 0 0 16px;
+      gap: 10px 20px;
+      margin: 0;
       padding: 0;
       list-style: none;
     }
 
     .editors li {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 7px 0;
+      gap: 9px;
+      padding: 0;
       border: none;
-      color: var(--ink);
-      font-size: 0.95rem;
+      color: var(--steel);
+      font-size: 0.88rem;
       font-weight: 500;
     }
 
     .editors img {
       display: block;
       width: auto;
-      height: 28px;
+      height: 22px;
+      opacity: 0.85;
     }
 
-    .hero-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(280px, 1.05fr);
-      gap: 28px 40px;
-      align-items: center;
-      margin-bottom: 36px;
+    .editor-dot {
+      width: 3px;
+      height: 3px;
+      background: #aab5ae;
+      border-radius: 50%;
+      flex-shrink: 0;
     }
 
-    .lede {
-      max-width: 32rem;
-      margin: 0;
-      color: #2d3833;
+    .hero-visual {
+      justify-self: end;
+      width: min(100%, 520px);
+      position: relative;
+    }
+
+    .hero-frame {
+      background: linear-gradient(180deg, #f6f8f4 0%, #eef2eb 100%);
+      border: 1px solid #cfd7ce;
+      border-radius: 20px;
+      padding: 28px 24px 20px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-frame::before {
+      content: "";
+      position: absolute;
+      top: -60px;
+      right: -40px;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(210, 138, 31, 0.16) 0%, transparent 70%);
+      pointer-events: none;
     }
 
     .hero {
       display: block;
-      width: min(100%, 505px);
+      width: 100%;
       height: auto;
       margin: 0;
-      justify-self: end;
+      position: relative;
+    }
+
+    .hero-caption {
+      margin: 14px 4px 0;
+      font-size: 0.76rem;
+      color: var(--steel);
+      text-align: center;
+      font-family: "IBM Plex Mono", monospace;
+      letter-spacing: 0.01em;
+    }
+
+    /* Status bar */
+    .statusbar-wrap {
+      margin-bottom: 56px;
+    }
+
+    .statusbar-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--steel);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .statusbar-label::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      background: var(--line-light);
     }
 
     .statusbar {
-      background: var(--cabinet);
-      color: #e8ece6;
-      padding: 14px 16px;
+      background: linear-gradient(180deg, #2f3a36 0%, var(--cabinet) 100%);
+      color: #dbe2dc;
+      padding: 16px 20px;
       display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 16px;
       width: 100%;
       font-family: "IBM Plex Mono", monospace;
-      font-size: 0.92rem;
-      margin-bottom: 56px;
-      border-radius: var(--radius);
+      font-size: 0.9rem;
+      border-radius: 12px;
+      border: 1px solid #3a4541;
+      box-shadow: 0 4px 14px rgba(24, 32, 29, 0.12), inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+
+    .statusbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      background: #7fb095;
+      border-radius: 50%;
+      box-shadow: 0 0 0 3px rgba(127, 176, 149, 0.15);
+      flex-shrink: 0;
     }
 
     .statusbar strong {
-      color: #f0c36a;
+      color: #f2c66f;
       font-weight: 500;
+      background: rgba(242, 198, 111, 0.1);
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid rgba(242, 198, 111, 0.18);
+      white-space: nowrap;
+    }
+
+    /* Sections */
+    section { margin-bottom: 56px; }
+
+    .section-header {
+      margin-bottom: 22px;
+    }
+
+    .section-kicker {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #8a5a18;
+      margin-bottom: 10px;
     }
 
     h2 {
-      font-size: 1.35rem;
-      margin: 0 0 12px;
-      letter-spacing: -0.02em;
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      line-height: 1.15;
+      margin: 0;
+      letter-spacing: -0.025em;
+      font-weight: 700;
+      color: var(--ink);
     }
 
-    section { margin-bottom: 48px; }
+    .section-lead {
+      margin: 12px 0 0;
+      max-width: 40rem;
+      color: var(--ink-muted);
+    }
 
-    p { max-width: 40rem; }
+    /* Feature cards */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
 
+    .feature-card {
+      background: var(--panel);
+      border: 1px solid var(--line-light);
+      border-radius: var(--radius);
+      padding: 24px 24px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .feature-icon {
+      width: 40px;
+      height: 40px;
+      background: #eef1ea;
+      border: 1px solid #dbe2d8;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      color: var(--cabinet);
+    }
+
+    .feature-icon svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
+    .feature-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .feature-card p {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 0.94rem;
+      line-height: 1.7;
+      max-width: none;
+    }
+
+    /* How to */
     .howto {
       display: grid;
-      gap: 28px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
     }
 
     .howto figure {
       margin: 0;
+      background: var(--panel);
+      border: 1px solid var(--line-light);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .howto figure:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .howto-media {
+      background: #dfe5dc;
+      border-bottom: 1px solid var(--line-light);
+      padding: 10px;
     }
 
     .howto img {
       display: block;
       width: 100%;
       height: auto;
-      border-radius: var(--radius);
+      border-radius: 8px;
       background: var(--cabinet);
     }
 
     .howto figcaption {
-      margin-top: 10px;
-      color: #2d3833;
-      max-width: 40rem;
+      padding: 14px 16px 16px;
+      color: var(--ink-muted);
+      font-size: 0.9rem;
+      line-height: 1.65;
+      max-width: none;
     }
 
-    ol {
+    .howto figcaption strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      margin-right: 8px;
+      background: #ece8da;
+      color: #7a5114;
+      border: 1px solid #eadfbe;
+      border-radius: 6px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 500;
+      vertical-align: middle;
+      transform: translateY(-1px);
+    }
+
+    /* Cleanup steps */
+    .steps {
       margin: 0;
       padding: 0;
       list-style: none;
-      border-top: 1px solid var(--line);
-    }
-
-    li {
       display: grid;
-      grid-template-columns: 7.5rem 1fr;
-      gap: 16px;
-      padding: 16px 0;
-      border-bottom: 1px solid var(--line);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0;
+      border: 1px solid var(--line-light);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      overflow: hidden;
     }
 
-    li span {
+    .steps li {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 22px 20px 20px;
+      border-bottom: none;
+      border-right: 1px solid var(--line-light);
+      min-width: 0;
+    }
+
+    .steps li:last-child {
+      border-right: none;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      background: var(--white);
+      color: #8a5a18;
+      border: 1px solid #eadfbe;
+      border-radius: 8px;
       font-family: "IBM Plex Mono", monospace;
-      color: var(--steel);
-      font-size: 0.92rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      flex-shrink: 0;
     }
 
-    .split {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 28px;
+    .step-name {
+      font-weight: 600;
+      font-size: 0.96rem;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      line-height: 1.3;
     }
+
+    .step-desc {
+      margin: 0;
+      font-size: 0.84rem;
+      line-height: 1.65;
+      color: var(--ink-muted);
+      max-width: none;
+    }
+
+    /* Install */
+    .install-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .code-card {
+      background: var(--cabinet);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(24, 32, 29, 0.14);
+      border: 1px solid #3a4541;
+    }
+
+    .code-card-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: rgba(0,0,0,0.16);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .code-card-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .code-card-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.14);
+    }
+
+    .code-card-label {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.74rem;
+      color: #a8b4ae;
+      letter-spacing: 0.02em;
+    }
+
+    pre {
+      margin: 0;
+      padding: 20px 20px 22px;
+      overflow-x: auto;
+      color: #e4e9e4;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.84rem;
+      line-height: 1.8;
+    }
+
+    pre code {
+      font: inherit;
+      color: inherit;
+    }
+
+    .tok-cmd { color: #f2c66f; }
+    .tok-sub { color: #dbe6dc; }
+    .tok-flag { color: #9fc7b0; }
+    .tok-comment { color: #8a9691; }
 
     .note {
       background: var(--panel);
-      padding: 18px 18px 12px;
+      padding: 22px 22px 18px;
       border-radius: var(--radius);
+      border: 1px solid var(--line-light);
+      box-shadow: var(--shadow);
+    }
+
+    .note h3 {
+      margin: 0 0 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.01em;
     }
 
     .note ol {
       margin: 0;
-      padding: 0 0 0 1.4rem;
+      padding: 0 0 0 1.25rem;
       list-style: decimal;
       border-top: none;
     }
@@ -264,74 +690,186 @@
       display: list-item;
       grid-template-columns: none;
       gap: 0;
-      padding: 6px 0;
+      padding: 7px 0;
       border-bottom: none;
+      color: var(--ink-muted);
+      font-size: 0.9rem;
+      line-height: 1.65;
     }
 
-    code, pre {
+    .note li + li {
+      border-top: 1px dashed #dbe2d8;
+    }
+
+    .note li strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .note li::marker {
+      color: #8a5a18;
       font-family: "IBM Plex Mono", monospace;
-      font-size: 0.88rem;
+      font-size: 0.82em;
     }
 
-    pre {
-      background: var(--cabinet);
-      color: #e8ece6;
-      padding: 16px;
-      overflow-x: auto;
-      border-radius: var(--radius);
-    }
-
-    pre code {
-      font: inherit;
-      color: inherit;
-    }
-
-    .tok-cmd { color: #f0c36a; }
-    .tok-sub { color: #d7e4d8; }
-    .tok-flag { color: #9ec4b0; }
-
+    /* Footer */
     footer {
-      margin-top: 8px;
-      padding-top: 24px;
+      margin-top: 16px;
+      padding: 28px 0 8px;
       border-top: 1px solid var(--line);
       color: var(--steel);
-      font-size: 0.95rem;
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+      flex-wrap: wrap;
     }
 
-    footer p {
-      margin: 0;
-      max-width: 40rem;
+    .footer-left {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--ink);
+      font-size: 0.94rem;
+      text-decoration: none;
+    }
+
+    .footer-brand img {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
     }
 
     .footer-meta {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px 20px;
-      margin-bottom: 10px;
+      gap: 6px 18px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      color: var(--steel);
+    }
+
+    .footer-meta li {
+      display: inline;
+      padding: 0;
+      border: none;
+      gap: 0;
+    }
+
+    .footer-meta a {
+      color: var(--steel);
+      text-decoration: underline;
+      text-decoration-color: #b7c2bb;
+      text-underline-offset: 3px;
+    }
+
+    .footer-meta a:hover {
       color: var(--ink);
+      text-decoration-color: var(--amber);
+    }
+
+    .footer-legal {
+      text-align: right;
+    }
+
+    .footer-legal p {
+      margin: 0;
+      max-width: 28rem;
+      font-size: 0.8rem;
+      line-height: 1.7;
+      color: #6a7571;
     }
 
     .footer-legal p + p {
       margin-top: 4px;
     }
 
+    /* Responsive */
+    @media (max-width: 1020px) {
+      .steps {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .steps li:nth-child(3) {
+        border-right: none;
+      }
+      .steps li:nth-child(1),
+      .steps li:nth-child(2),
+      .steps li:nth-child(3) {
+        border-bottom: 1px solid var(--line-light);
+      }
+      .install-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
     @media (max-width: 860px) {
-      .hero-row { display: block; }
-      .lede { margin-bottom: 28px; }
-      .hero { margin: 0 auto; }
+      .hero-row {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+      .hero-visual {
+        justify-self: stretch;
+        width: min(100%, 560px);
+      }
+      h1 { max-width: 14ch; }
     }
 
     @media (max-width: 720px) {
-      header, .split, li { display: block; }
-      .header-actions { margin-top: 16px; }
-      li span { display: block; margin-bottom: 4px; }
-      .editors li { display: flex; }
-      .editors li span { display: inline; margin-bottom: 0; }
-      .statusbar { flex-direction: column; }
+      .wrap { width: min(1120px, calc(100% - 40px)); padding-top: 20px; }
+      header {
+        flex-wrap: wrap;
+        margin-bottom: 36px;
+      }
+      .header-actions {
+        margin-left: auto;
+      }
+      .feature-grid,
+      .howto {
+        grid-template-columns: 1fr;
+      }
+      .steps {
+        grid-template-columns: 1fr;
+      }
+      .steps li {
+        border-right: none;
+      }
+      .steps li:not(:last-child) {
+        border-bottom: 1px solid var(--line-light);
+      }
+      .statusbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      footer {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .footer-legal {
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hero-actions { flex-direction: column; align-items: flex-start; }
+      .btn { width: 100%; justify-content: center; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      * { scroll-behavior: auto; }
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
@@ -339,8 +877,8 @@
   <div class="wrap">
     <header>
       <a class="brand" href="#top">
-        <img src="icon.png" alt="">
-        Chat History Cleaner
+        <img src="icon.png" alt="" width="38" height="38">
+        <span>Chat History Cleaner</span>
       </a>
       <div class="header-actions">
         <a class="github" href="https://github.com/szaranger/chat-history-cleaner" aria-label="GitHub repository">
@@ -348,102 +886,202 @@
             <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
           </svg>
         </a>
-        <a class="install" href="#install">Install the extension</a>
+        <a class="btn btn-primary" href="#install">Install extension</a>
       </div>
     </header>
 
     <main id="top">
       <div class="hero-row">
         <div class="hero-copy">
+          <p class="eyebrow">Free extension for VS Code &amp; Cursor</p>
+          <h1>Your chat database shouldn&rsquo;t fill the <span class="accent">disk.</span></h1>
+          <p class="lede">Cursor stores Composer and Agent history in <code>state.vscdb</code>. VS Code stores chat sessions and Copilot transcripts under workspace storage. This extension watches that size in the status bar and prunes old history after the editor exits.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#install">Install the extension</a>
+            <a class="btn btn-secondary" href="https://github.com/szaranger/chat-history-cleaner">View source</a>
+          </div>
           <ul class="editors" aria-label="Supported editors">
             <li>
-              <img src="vscode.svg" alt="" width="28" height="28">
+              <img src="vscode.svg" alt="" width="22" height="22">
               <span>VS Code</span>
             </li>
+            <li class="editor-dot" aria-hidden="true"></li>
             <li>
-              <img src="cursor.svg" alt="" width="25" height="28">
+              <img src="cursor.svg" alt="" width="20" height="22">
               <span>Cursor</span>
             </li>
           </ul>
-          <h1>Your chat database should not fill the disk.</h1>
-          <p class="lede">Cursor stores Composer and Agent history in <code>state.vscdb</code>. VS Code stores chat sessions and Copilot transcripts under workspace storage. This extension watches that size in the status bar and prunes old history after the editor exits.</p>
         </div>
-        <img class="hero" src="hero.png" alt="Cutaway of a tall cylinder packed with chat records beside a shorter stack of retained history.">
+        <div class="hero-visual">
+          <div class="hero-frame">
+            <img class="hero" src="hero.png" alt="Cutaway of a tall cylinder packed with chat records beside a shorter stack of retained history." width="505" height="438">
+          </div>
+          <p class="hero-caption">Keep the chats you need. Clear the weight you don&rsquo;t.</p>
+        </div>
       </div>
 
-      <div class="statusbar" aria-label="Example status bar warning">
-        <span>Editor ready</span>
-        <strong>Cursor DB: 11.02 GB</strong>
+      <div class="statusbar-wrap" aria-label="Example status bar warning">
+        <p class="statusbar-label">Lives in your status bar</p>
+        <div class="statusbar">
+          <div class="statusbar-left">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Editor ready</span>
+          </div>
+          <strong>Cursor DB: 11.02 GB</strong>
+        </div>
       </div>
 
-      <section>
-        <h2>What it does</h2>
-        <div class="split">
-          <p>The status bar shows Cursor’s global database or VS Code’s chat-session footprint. When the size crosses your threshold, the item turns amber and offers a cleanup.</p>
-          <p>Prune keeps recent chats, settings, keybindings, and extensions. Deep clean removes AI chat history when you want the space back.</p>
+      <section aria-labelledby="what-it-does">
+        <div class="section-header">
+          <span class="section-kicker">What it does</span>
+          <h2 id="what-it-does">See the size. Clean it up safely.</h2>
+          <p class="section-lead">A small status bar signal when chat storage grows, with a cleanup flow that respects your editor and your data.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 3v18h18"/>
+                <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
+              </svg>
+            </div>
+            <h3>Watch storage at a glance</h3>
+            <p>The status bar shows Cursor&rsquo;s global database or VS Code&rsquo;s chat-session footprint. When the size crosses your threshold, the item turns amber and offers a cleanup.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <path d="m9 15 2 2 4-4"/>
+              </svg>
+            </div>
+            <h3>Prune with confidence</h3>
+            <p>Prune keeps recent chats, settings, keybindings, and extensions. Deep clean removes AI chat history when you want the space back, with a backup-first flow.</p>
+          </article>
         </div>
       </section>
 
-      <section>
-        <h2>How to use</h2>
+      <section aria-labelledby="how-to-use">
+        <div class="section-header">
+          <span class="section-kicker">How to use</span>
+          <h2 id="how-to-use">A few clicks, no guesswork.</h2>
+          <p class="section-lead">Open the menu from the status bar or Command Palette, pick an action, and let the extension handle the rest.</p>
+        </div>
         <div class="howto">
           <figure>
-            <img src="usage-status-bar.gif" alt="Clicking the Cursor DB status bar item opens the Chat History Cleaner actions menu.">
-            <figcaption>Click <strong>Cursor DB</strong> or <strong>VS Code Chat</strong> in the status bar to open the actions menu.</figcaption>
+            <div class="howto-media">
+              <img src="usage-status-bar.gif" alt="Clicking the Cursor DB status bar item opens the Chat History Cleaner actions menu." loading="lazy">
+            </div>
+            <figcaption><span class="step-badge">1</span>Click <strong>Cursor DB</strong> or <strong>VS Code Chat</strong> in the status bar to open the actions menu.</figcaption>
           </figure>
           <figure>
-            <img src="usage-menu.gif" alt="Opening Chat History Cleaner: Open Actions Menu from the Command Palette.">
-            <figcaption>Or run <strong>Chat History Cleaner: Open Actions Menu</strong> from the Command Palette.</figcaption>
+            <div class="howto-media">
+              <img src="usage-menu.gif" alt="Opening Chat History Cleaner: Open Actions Menu from the Command Palette." loading="lazy">
+            </div>
+            <figcaption><span class="step-badge">2</span>Or run <strong>Chat History Cleaner: Open Actions Menu</strong> from the Command Palette.</figcaption>
           </figure>
           <figure>
-            <img src="usage-confirm.gif" alt="Choosing prune stops with a free-disk warning when there is not enough space for a backup.">
-            <figcaption>Choosing prune checks free disk space first. If there is not enough room for a backup, cleanup stops and the editor stays open.</figcaption>
+            <div class="howto-media">
+              <img src="usage-confirm.gif" alt="Choosing prune stops with a free-disk warning when there is not enough space for a backup." loading="lazy">
+            </div>
+            <figcaption><span class="step-badge">3</span>Choosing prune checks free disk space first. If there is not enough room for a backup, cleanup stops and the editor stays open.</figcaption>
           </figure>
           <figure>
-            <img src="usage-settings.gif" alt="Chat History Cleaner settings showing retention days and the warning threshold.">
-            <figcaption>Open <strong>Extension Settings</strong> from the same menu to change retention days and the warning threshold.</figcaption>
+            <div class="howto-media">
+              <img src="usage-settings.gif" alt="Chat History Cleaner settings showing retention days and the warning threshold." loading="lazy">
+            </div>
+            <figcaption><span class="step-badge">4</span>Open <strong>Extension Settings</strong> from the same menu to change retention days and the warning threshold.</figcaption>
           </figure>
         </div>
       </section>
 
-      <section>
-        <h2>How cleanup runs</h2>
-        <ol>
-          <li><span>Check disk</span><div>Cleanup stops before quit unless there is room for a backup and VACUUM.</div></li>
-          <li><span>Quit editor</span><div>Chat files and databases are only opened after the editor releases its lock.</div></li>
-          <li><span>Back up</span><div>The worker copies the targeted database or chat-session files first.</div></li>
-          <li><span>Prune</span><div>Expired chats are deleted. Cursor also vacuums SQLite and drops unreferenced agent blobs.</div></li>
-          <li><span>Verify</span><div>The backup stays until cleanup succeeds. The editor relaunches after success or a restore.</div></li>
+      <section aria-labelledby="how-cleanup-runs">
+        <div class="section-header">
+          <span class="section-kicker">Safety first</span>
+          <h2 id="how-cleanup-runs">How cleanup runs</h2>
+          <p class="section-lead">Cleanup happens outside the editor process, with a backup in place before anything is removed.</p>
+        </div>
+        <ol class="steps">
+          <li>
+            <span class="step-num">1</span>
+            <span class="step-name">Check disk</span>
+            <p class="step-desc">Cleanup stops before quit unless there is room for a backup and VACUUM.</p>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <span class="step-name">Quit editor</span>
+            <p class="step-desc">Chat files and databases are only opened after the editor releases its lock.</p>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <span class="step-name">Back up</span>
+            <p class="step-desc">The worker copies the targeted database or chat-session files first.</p>
+          </li>
+          <li>
+            <span class="step-num">4</span>
+            <span class="step-name">Prune</span>
+            <p class="step-desc">Expired chats are deleted. Cursor also vacuums SQLite and drops unreferenced agent blobs.</p>
+          </li>
+          <li>
+            <span class="step-num">5</span>
+            <span class="step-name">Verify</span>
+            <p class="step-desc">The backup stays until cleanup succeeds. The editor relaunches after success or a restore.</p>
+          </li>
         </ol>
       </section>
 
-      <section id="install">
-        <h2>Install</h2>
-        <p>Install from Open VSX or Cursor, or build a VSIX from this repository.</p>
-        <pre><code class="language-bash"><span class="tok-cmd">cursor</span> <span class="tok-flag">--install-extension</span> szaranger.chat-history-cleaner
+      <section id="install" aria-labelledby="install-heading">
+        <div class="section-header">
+          <span class="section-kicker">Get started</span>
+          <h2 id="install-heading">Install</h2>
+          <p class="section-lead">Install from Open VSX or Cursor, or build a VSIX from this repository.</p>
+        </div>
+        <div class="install-layout">
+          <div class="code-card">
+            <div class="code-card-bar">
+              <div class="code-card-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <span class="code-card-label">Terminal</span>
+            </div>
+            <pre><code class="language-bash"><span class="tok-comment"># Install from the marketplace</span>
+<span class="tok-cmd">cursor</span> <span class="tok-flag">--install-extension</span> szaranger.chat-history-cleaner
 
+<span class="tok-comment"># Or build from source</span>
 <span class="tok-cmd">pnpm</span> <span class="tok-sub">install</span>
 <span class="tok-cmd">pnpm</span> <span class="tok-sub">compile</span>
 <span class="tok-cmd">pnpm</span> <span class="tok-sub">package</span>
 <span class="tok-cmd">cursor</span> <span class="tok-flag">--install-extension</span> chat-history-cleaner-0.4.1.vsix <span class="tok-flag">--force</span>
 <span class="tok-cmd">code</span> <span class="tok-flag">--install-extension</span> chat-history-cleaner-0.4.1.vsix <span class="tok-flag">--force</span></code></pre>
-        <div class="note">
-          <ol>
-            <li>After install, run <strong>Developer: Reload Window</strong>.</li>
-            <li>Open the Command Palette and run <strong>Chat History Cleaner: Open Actions Menu</strong>.</li>
-            <li>If the editor status bar is visible, you can also click <strong>Cursor DB</strong> or <strong>VS Code Chat</strong>.</li>
-            <li>In Cursor’s Agents Window, use <strong>File → Open Editor Window</strong> if the status bar item is missing.</li>
-            <li>Cleanup needs about twice the targeted storage size in free disk space.</li>
-          </ol>
+          </div>
+          <div class="note">
+            <h3>After you install</h3>
+            <ol>
+              <li>Run <strong>Developer: Reload Window</strong>.</li>
+              <li>Open the Command Palette and run <strong>Chat History Cleaner: Open Actions Menu</strong>.</li>
+              <li>If the editor status bar is visible, you can also click <strong>Cursor DB</strong> or <strong>VS Code Chat</strong>.</li>
+              <li>In Cursor&rsquo;s Agents Window, use <strong>File &rarr; Open Editor Window</strong> if the status bar item is missing.</li>
+              <li>Cleanup needs about twice the targeted storage size in free disk space.</li>
+            </ol>
+          </div>
         </div>
       </section>
     </main>
 
     <footer>
-      <p class="footer-meta">
-        <span>MIT licensed</span>
-        <span>Author: Sean Amarasinghe</span>
-      </p>
+      <div class="footer-left">
+        <a class="footer-brand" href="#top">
+          <img src="icon.png" alt="" width="24" height="24">
+          <span>Chat History Cleaner</span>
+        </a>
+        <ul class="footer-meta">
+          <li>MIT licensed</li>
+          <li>Author: Sean Amarasinghe</li>
+          <li><a href="https://github.com/szaranger/chat-history-cleaner">GitHub</a></li>
+          <li><a href="https://github.com/szaranger/chat-history-cleaner/issues">Issues</a></li>
+        </ul>
+      </div>
       <div class="footer-legal">
         <p>Cursor and Visual Studio Code are trademarks of their owners.</p>
         <p>This project is an independent extension.</p>
